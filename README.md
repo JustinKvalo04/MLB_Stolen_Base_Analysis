@@ -4,7 +4,7 @@
 
 Tampa Bay ran most often. The Mets created the most value, stealing 126 bases in 130 attempts in the Statcast sample. Across all 30 teams, the correlation between attempt rate and success rate was just **0.02**.
 
-![All 30 teams by steal attempt rate and success rate](outputs/frequency_vs_success.png?v=2)
+![All 30 teams by steal attempt rate and success rate](https://raw.githubusercontent.com/JustinKvalo04/MLB_Stolen_Base_Analysis/1b3599ad94b098efb933ac0ee28fb020070d04bd/outputs/frequency_vs_success.png)
 
 ## Team rankings
 
