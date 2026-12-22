@@ -16,26 +16,24 @@ td:first-child,th:first-child{text-align:left}
 aside{border-left:4px solid #c27700;padding:1em;background:#fff7e6}
 footer{padding:5% 7%;font-size:15px} @media print{section,img{break-inside:avoid}body{font-size:13px}header{background:white;color:#102944}}
 </style><main>
-<header><b>JUSTIN KVALO &nbsp; / &nbsp; MLB 2025 &nbsp; / &nbsp; REGULAR SEASON</b>
+<header><b>JUSTIN KVALO &nbsp; / &nbsp; MLB 2026 &nbsp; / &nbsp; REGULAR SEASON</b>
 <h1>Does stealing more often pay off?</h1>
-Tampa Bay ran most often. The Mets created the most value. Across all 30 teams, knowing how often a club ran told us very little about how often it succeeded.</header>
-<section><h2>3,397 attempts across 250,497 eligible pitches</h2>
-<p>Counting steals rewards teams for getting runners on base. To compare aggressiveness, I measured how often each team attempted a steal when the opportunity was there. I then checked how often those attempts worked.</p>
+Across all 30 teams, clubs that ran more frequently had no clear advantage in success rate. Attempt frequency showed a modest positive association with the value of the running game.</header>
+<section><h2>3,266 attempts across 252,877 eligible pitches</h2>
+<p>Counting steals rewards teams for getting runners on base. To account for opportunities, I divided each team’s attempts by its eligible pitches. I then compared that rate with the share of attempts that succeeded.</p>
 <table><tr><th>Target</th><th>Eligible pitches</th><th>Steals / attempts</th><th>Attempt %</th><th>Success %</th></tr>
-<tr><td>Second</td><td>142,622</td><td>2,310 / 2,938</td><td>2.06%</td><td>78.6%</td></tr>
-<tr><td>Third</td><td>107,875</td><td>393 / 459</td><td>0.43%</td><td>85.6%</td></tr>
-<tr><th>Both</th><th>250,497</th><th>2,703 / 3,397</th><th>1.36%</th><th>79.6%</th></tr></table>
-<p>The team-level correlation between attempt rate and success rate was <b>r = 0.02</b>. Looking only at second base gave nearly the same answer (−0.01). Third showed a modest positive relationship (+0.26), with just 459 attempts across the league.</p>
-<a href="outputs/frequency_vs_success.png"><img src="outputs/frequency_vs_success.png" alt="Team attempt frequency and success rate show little linear association."></a></section>
-<section><h2>What did those attempts produce?</h2>
-<p>The Rays attempted a steal on 2.20% of eligible pitches and earned <b>+6.1 runs</b>. Washington ranked second in frequency at 1.86% but finished at −1.8 runs. The Mets ranked 14th in frequency, went 126 for 130 and led MLB at <b>+16.6 runs</b>.</p>
-<p>Attempt frequency had a modest positive correlation with Statcast run value (+0.29). Statcast also accounts for the opposing pitcher and catcher, pickoffs, balks and decisions to hold. Teams can create value by avoiding costly outs.</p>
-<a href="outputs/rankings.png"><img src="outputs/rankings.png" alt="Rankings for frequency, success and estimated runs, with Milwaukee highlighted."></a></section>
-<section><h2>Milwaukee’s biggest question is at second</h2>
-<p>Milwaukee ranked ninth in attempt frequency and eighth after giving each club the same mix of opportunities at second and third. The Brewers ran often even after accounting for which base was open.</p>
-<p>At second, Milwaukee succeeded 74.0% of the time against a league rate of 78.6%. At third, the Brewers succeeded 86.4% of the time, close to the league’s 85.6%. Their estimated value split was −0.1 runs at second and +0.9 at third.</p>
-<a href="outputs/base_comparison.png"><img src="outputs/base_comparison.png" alt="Milwaukee's 19 successful steals of third in 22 tries have a wide uncertainty interval."></a>
-<aside><strong>Where I’d start a film review</strong><br>Compare Milwaukee’s 32 caught stealings at second with successful attempts by the same runners against similar pitcher delivery times and catcher pop times. Look for late jumps before changing the green light. Only 22 attempts at third make it difficult to tell how well extra attempts would work.</aside></section>
+<tr><td>Second</td><td>144,995</td><td>2,207 / 2,833</td><td>1.95%</td><td>77.9%</td></tr>
+<tr><td>Third</td><td>107,882</td><td>373 / 433</td><td>0.40%</td><td>86.1%</td></tr>
+<tr><th>Both</th><th>252,877</th><th>2,580 / 3,266</th><th>1.29%</th><th>79.0%</th></tr></table>
+<p>The correlation between team attempt frequency and success was <b>r = −0.05</b>. By target, it was −0.17 for second and +0.27 for third. With just 30 clubs and fewer attempts at third, these estimates can be sensitive to individual teams.</p>
+<a href="outputs/frequency_vs_success.png"><img src="outputs/frequency_vs_success.png" alt="All 30 clubs by attempt frequency and success rate"></a></section>
+<section><h2>How much value did the running game create?</h2>
+<p>Statcast estimates the run value of advancing, making an out or holding. It accounts for the opposing pitcher and catcher and includes pickoffs and balks. Attempt frequency and total stealing runs had a correlation of <b>+0.34</b>. A team’s total depends on both its opportunities and its results.</p>
+<a href="outputs/rankings.png"><img src="outputs/rankings.png" alt="All teams ranked by Statcast Runner Stealing Runs"></a></section>
+<section><h2>Why was the success rate higher at third?</h2>
+<p>Runners attempted steals of second nearly five times as often per eligible pitch as steals of third. Their success rate at third was 8.2 percentage points higher. Runners may have waited for more favorable situations before trying for third. Team totals alone cannot separate that selection effect from the difficulty of each steal.</p>
+<a href="outputs/base_comparison.png"><img src="outputs/base_comparison.png" alt="All teams in alphabetical order with success rates and uncertainty intervals for both targets"></a>
+<p>Teams had between 3 and 34 attempts at third. The wide intervals show why a perfect record over a handful of attempts tells us little about how the next attempt will turn out.</p></section>
 <footer><b>Methods and limits</b><p>Statcast counts pitches with a lone runner on first for second-base opportunities, and pitches with second occupied and third open for third-base opportunities. One runner can generate multiple eligible pitches. Attempts equal steals plus caught stealings within this sample. These counts differ from full-season box scores.</p>
 <p>League rates pool events. Pearson correlations weight each team equally. The 95% Wilson intervals approximate independent trials. Repeated runners and matchups can make them too narrow. Runner speed, score and game situation also influence which opportunities teams take. These comparisons cannot establish what would happen if a team ran more.</p>
-<a href="https://baseballsavant.mlb.com/leaderboard/basestealing-run-value?expanded=0&game_type=Regular&n=q&pitch_hand=all&prior_pk=All&runner_moved=All&season_end=2025&season_start=2025&sortColumn=r_sec_minus_prim_lead_sbx&sortDirection=desc&split=no&target_base=All&team=&type=Batting+Team&with_team_only=1">Baseball Savant source</a> &nbsp; · &nbsp; <a href="outputs/teams_all.csv">Team data</a> &nbsp; · &nbsp; <a href="outputs/league.csv">League data</a></footer></main></html>
+<a href="https://baseballsavant.mlb.com/leaderboard/basestealing-run-value?expanded=0&game_type=Regular&n=q&pitch_hand=all&prior_pk=All&runner_moved=All&season_end=2026&season_start=2026&sortColumn=r_sec_minus_prim_lead_sbx&sortDirection=desc&split=no&target_base=All&team=&type=Batting+Team&with_team_only=1">Baseball Savant source</a> &nbsp; · &nbsp; <a href="outputs/teams_all.csv">Team data</a> &nbsp; · &nbsp; <a href="outputs/league.csv">League data</a></footer></main></html>

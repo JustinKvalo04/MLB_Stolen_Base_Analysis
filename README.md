@@ -1,22 +1,26 @@
 # Does stealing more often pay off?
 
-**Justin Kvalo · MLB 2025 regular season · 30 clubs**
+**Justin Kvalo · MLB 2026 regular season · 30 clubs**
 
-Tampa Bay ran most often. The Mets created the most value, stealing 126 bases in 130 attempts in the Statcast sample. Across all 30 teams, the correlation between attempt rate and success rate was just **0.02**.
+In 3,266 attempts across 252,877 eligible pitches, runners stole 2,580 bases (79.0%). The linear correlation between team attempt frequency and success was **−0.05**.
 
-![All 30 teams by steal attempt rate and success rate](https://raw.githubusercontent.com/JustinKvalo04/MLB_Stolen_Base_Analysis/1b3599ad94b098efb933ac0ee28fb020070d04bd/outputs/frequency_vs_success.png)
+![All 30 teams by steal attempt rate and success rate](outputs/frequency_vs_success.png)
 
 ## Team rankings
 
-![MLB teams ranked by Runner Stealing Runs, with the Brewers highlighted](outputs/rankings.png)
+Attempt frequency had a modest positive correlation with Statcast Runner Stealing Runs (**r = 0.34**). Run value includes the cost of outs and the value of holding. The data cannot tell us what would happen if a club attempted more steals.
+
+![All 30 clubs ranked by Runner Stealing Runs](outputs/rankings.png)
 
 ## Stealing second and third
 
-![Five teams with success rates and 95% Wilson intervals by target base](outputs/base_comparison.png)
+Runners succeeded on 77.9% of attempts at second and 86.1% at third. Attempts at third were much less frequent, so the higher rate may reflect which opportunities runners chose. The chart includes every club in alphabetical order.
+
+![Success rates, counts and 95% Wilson intervals for all 30 teams](outputs/base_comparison.png)
 
 ## Sources
 
-Download the repository and open [report.html](report.html) locally for the illustrated analysis. The [team marks](https://github.com/frertommy/team-logos) belong to their respective owners. The three original CSV files in data come from [Baseball Savant's Basestealing Run Value leaderboard](https://baseballsavant.mlb.com/leaderboard/basestealing-run-value?expanded=0&game_type=Regular&n=q&pitch_hand=all&prior_pk=All&runner_moved=All&season_end=2025&season_start=2025&sortColumn=r_sec_minus_prim_lead_sbx&sortDirection=desc&split=no&target_base=All&team=&type=Batting+Team&with_team_only=1). Select Running Team, regular season, 2025, all teams and default filters. Download separately with Target Base set to All, 2B and 3B. The data cover eligible pitches in these situations only. Season box scores have broader coverage.
+Download the repository and open [report.html](report.html) locally for the illustrated analysis. The [team marks](https://github.com/frertommy/team-logos) belong to their respective owners. The three original CSV files in data come from [Baseball Savant's Basestealing Run Value leaderboard](https://baseballsavant.mlb.com/leaderboard/basestealing-run-value?expanded=0&game_type=Regular&n=q&pitch_hand=all&prior_pk=All&runner_moved=All&season_end=2026&season_start=2026&sortColumn=r_sec_minus_prim_lead_sbx&sortDirection=desc&split=no&target_base=All&team=&type=Batting+Team&with_team_only=1). Select Running Team, regular season, 2026, all teams and default filters. Download separately with Target Base set to All, 2B and 3B. The data cover eligible pitches in these situations only. Season box scores have broader coverage.
 
 ## Reproduce the analysis
 

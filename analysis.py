@@ -1,5 +1,6 @@
-"""Rebuild the 2025 basestealing study from three Baseball Savant exports."""
+"""Rebuild the 2026 basestealing study from three Baseball Savant exports."""
 from pathlib import Path
+from math import cos, sin, pi, hypot
 from functools import lru_cache
 from matplotlib.patches import Rectangle, Polygon
 import pandas as pd
@@ -16,7 +17,7 @@ plt.rcParams.update({'xtick.major.size': 0, 'ytick.major.size': 0})
 def read_split(base):
     raw = pd.read_csv(ROOT / "data" / (base + ".csv")).set_index("team_name", verify_integrity=True)
     assert len(raw) == 30 and raw.key_target_base.eq(base.title()).all()
-    assert raw[['start_year','end_year']].eq(2025).all().all()
+    assert raw[['start_year','end_year']].eq(2026).all().all()
     d = raw[['player_name','n_init','n_sb','n_cs','runs_stolen_on_running_act']].copy()
     d.columns = ['club','opportunities','steals','caught','runs']
     d.index.name = 'team'
@@ -76,7 +77,7 @@ def page(height,number,title,subtitle):
     ax.axis('off')
     for x,c in [(56,RUST),(76,INK),(96,INK)]:
         ax.add_patch(Polygon([(x-8,42),(x,34),(x+8,42),(x,50)],fc=c))
-    label(ax,120,42,'MLB   /   2025 REGULAR SEASON',17,INK,True)
+    label(ax,120,42,'MLB   /   2026 REGULAR SEASON',17,INK,True)
     label(ax,1150,42,f'BASESTEALING     /     0{number}',17,MUTED,True,'right')
     label(ax,48,100,title,42,INK,True)
     label(ax,50,151,subtitle,21,MUTED)
@@ -93,15 +94,15 @@ def export(fig,name):
 
 def scatter(d,league):
     fig,ax=page(1120,1,'Steal frequency vs. success rate',
-                f'Across 30 teams, attempt frequency had almost no relationship with success rate (r = {league.frequency_success_r:.2f}).')
+                f'Across 30 teams, attempt frequency had little linear association with success rate (r = {league.frequency_success_r:.2f}).')
     left,right,top,bottom=107,1140,244,923
-    def X(v): return left+(v-.6)/1.7*(right-left)
-    def Y(v): return bottom-(v-72)/27*(bottom-top)
+    def X(v): return left+(v-.6)/1.5*(right-left)
+    def Y(v): return bottom-(v-70)/19*(bottom-top)
     label(ax,left,206,'SUCCESS RATE',17,INK,True)
-    for v in range(72,100,4):
+    for v in range(70,89,2):
         rect(ax,left,Y(v),right-left,1.2,GRID)
         label(ax,left-15,Y(v),f'{v}%',18,MUTED,False,'right')
-    for v in range(6,23,2):
+    for v in range(6,21,2):
         rect(ax,X(v/10),top,1,bottom-top,'#e9eff4')
         label(ax,X(v/10),bottom+24,f'{v/10:.1f}%',18,MUTED,False,'center')
     label(ax,(left+right)/2,990,'ATTEMPTS PER ELIGIBLE PITCH',17,INK,True,'center')
@@ -110,39 +111,37 @@ def scatter(d,league):
     ax.plot([left,right],[my,my],ls=(0,(5,4)),lw=1.3,c=BLUE)
     label(ax,mx,221,f'MLB  {league.attempt_rate:.2%}',17,BLUE,True,'center')
     label(ax,1138,my+19,f'MLB  {league.success_rate:.1%}',17,BLUE,True,'right')
-    # Offsets are in layout units. Small anchors retain the true positions.
-    shifts={'CHC':(-30,17),'SEA':(33,-20),'CLE':(-42,8),'BAL':(63,2),
-            'KC':(42,27),'TEX':(67,-24),'CIN':(18,30),'SD':(-24,-34),
-            'AZ':(-44,-43),'MIN':(-9,35)}
-    placed={}
-    for i,r in d.iterrows():
-        x,y=X(100*r.attempt_rate),Y(100*r.success_rate)
-        dx,dy=shifts.get(i,(0,0))
-        if dx or dy:
-            ax.plot([x,x+dx],[y,y+dy],color=MUTED,lw=1.1,zorder=3)
+    # Place crowded marks at the nearest open position. Keep the
+    # true coordinates visible and use identical rules for every club.
+    anchors={i:(X(100*r.attempt_rate),Y(100*r.success_rate)) for i,r in d.iterrows()}
+    placed=[]
+    for i,(x,y) in sorted(anchors.items()):
+        positions=[(x,y)]+[(x+radius*cos(theta*pi/12),y+radius*sin(theta*pi/12))
+                           for radius in range(32,156,4) for theta in range(24)]
+        def clear(a,b):
+            return (left+20<a<right-20 and top+20<b<bottom-20
+                    and all(hypot(a-u,b-v)>53 for u,v in placed)
+                    and all(hypot(a-u,b-v)>28 for k,(u,v) in anchors.items() if k!=i))
+        a,b=next(pt for pt in positions if clear(*pt))
+        if (a,b)!=(x,y):
+            ax.plot([x,a],[y,b],color=MUTED,lw=1.1,zorder=3)
             ax.plot(x,y,'o',ms=3.3,c=INK,zorder=4)
-        placed[i]=(x+dx,y+dy)
-        logo(ax,i,x+dx,y+dy,47)
-    for team,caption in [('NYM','Mets   /   126 of 130'),('TB','Rays   /   2.20% attempt rate')]:
-        x,y=placed[team]
-        if team=='NYM':
-            label(ax,x+35,y,caption,19,INK,True)
-        else:
-            label(ax,x+38,y-63,caption,18,INK,True,'right')
+        placed.append((a,b))
+        logo(ax,i,a,b,47)
     label(ax,600,1025,'Dashed lines show MLB rates. Short lines point to exact values where logos would overlap.',16,MUTED,False,'center')
     export(fig,'frequency_vs_success')
 
 
 def rankings(d):
     fig,ax=page(1770,2,'Who created the most value?',
-                'The Mets led MLB in stealing runs despite ranking 14th in attempt frequency.')
+                'All 30 clubs ranked by Statcast Runner Stealing Runs, from highest to lowest.')
     rect(ax,48,190,1104,56,INK)
     for x,t in [(65,'RK'),(115,'TEAM'),(380,'ATTEMPT RATE'),(660,'SUCCESS RATE'),(933,'STEALING RUNS')]:
         label(ax,x,218,t,17,'white',True)
     for j,(i,r) in enumerate(d.sort_values('runs',ascending=False).iterrows()):
         y=271+j*45
-        if i=='MIL' or j%2==0:
-            rect(ax,48,y-22,1104,45,'#fff3d4' if i=='MIL' else '#f1f5f9')
+        if j%2==0:
+            rect(ax,48,y-22,1104,45,'#f1f5f9')
         label(ax,78,y,str(j+1),17,MUTED,False,'center')
         logo(ax,i,131,y,37)
         label(ax,164,y,r.club,20,INK,True)
@@ -150,40 +149,44 @@ def rankings(d):
             rect(ax,x,y-6,142,12,'#dce5eb')
             rect(ax,x,y-6,142*v/m,12,c)
             label(ax,x+221,y,format(v,fmt),19,INK,True,'right')
-        rect(ax,966,y-14,1.4,28,'#94a6b8')
-        rect(ax,966,y-6,r.runs*5.5,12,BLUE if r.runs>0 else RUST)
+        rect(ax,1004,y-14,1.4,28,'#94a6b8')
+        rect(ax,1004,y-6,r.runs*9,12,BLUE if r.runs>0 else RUST)
         label(ax,1134,y,f'{r.runs:+.1f}',19,INK,True,'right')
-    label(ax,50,1635,'Ranked by Statcast Runner Stealing Runs. Red bars show runs lost. Gold highlights Milwaukee.',18,MUTED)
+    label(ax,50,1635,'Blue bars in the last column show runs gained. Red bars show runs lost.',18,MUTED)
     label(ax,50,1669,'Attempt rate measures attempts per eligible pitch. Success rate measures steals per attempt.',18,MUTED)
     export(fig,'rankings')
 
 
 def splits(second,third):
-    fig,ax=page(850,3,'Stealing second vs. stealing third',
-                'Milwaukee went 19 for 22 at third. With fewer attempts, its success rate is harder to pin down.')
-    for j,i in enumerate(['NYM','CHC','TB','WSH','MIL']):
-        y=327+j*77
-        if j%2==0: rect(ax,48,y-38,1104,76,'#fff3d4' if i=='MIL' else '#f1f5f9')
-        logo(ax,i,88,y,52)
-        label(ax,130,y,second.loc[i,'club'],21,INK,True)
-    for x,d,title,c in [(285,second,'SECOND BASE',BLUE),(737,third,'THIRD BASE',AQUA)]:
+    fig,ax=page(1800,3,'Stealing second vs. stealing third',
+                'Success rates for all 30 clubs. Shorter samples produce wider intervals for most steals of third.')
+    teams=second.sort_values('club').index
+    for j,i in enumerate(teams):
+        y=314+j*45
+        if j%2==0:
+            rect(ax,48,y-22,1104,45,'#f1f5f9')
+        logo(ax,i,80,y,38)
+        label(ax,115,y,second.loc[i,'club'],19,INK,True)
+    for x,d,title,c in [(283,second,'SECOND BASE',BLUE),(730,third,'THIRD BASE',AQUA)]:
         avg=summarize(d)['success_rate']
-        def scale(v): return x+278*(v-.4)/.6
+        def scale(v): return x+232*v
         label(ax,x,214,title,20,c,True)
-        label(ax,x+393,214,f'MLB  {avg:.1%}',18,c,True,'right')
-        for v in [.4,.6,.8,1]:
-            label(ax,scale(v),265,f'{v:.0%}',17,MUTED,False,'center')
-            rect(ax,scale(v),289,1,384,GRID)
-        ax.plot([scale(avg)]*2,[289,673],c=c,lw=1.3,ls=(0,(4,4)))
-        for j,i in enumerate(['NYM','CHC','TB','WSH','MIL']):
+        label(ax,x+403,214,f'MLB  {avg:.1%}',18,c,True,'right')
+        for v in [0,.25,.5,.75,1]:
+            label(ax,scale(v),265,f'{v:.0%}',15,MUTED,False,'center')
+            rect(ax,scale(v),292,1,1350,GRID)
+        label(ax,x+318,265,'Rate',16,MUTED,True,'right')
+        label(ax,x+403,265,'SB / Att',16,MUTED,True,'right')
+        ax.plot([scale(avg)]*2,[292,1642],c=c,lw=1.2,ls=(0,(4,4)))
+        for j,i in enumerate(teams):
             r=d.loc[i]
-            y=327+j*77
-            ax.plot([scale(r.low95),scale(r.high95)],[y,y],lw=4,color=c,alpha=.6,solid_capstyle='round')
-            ax.plot(scale(r.success_rate),y,'o',ms=12,mec='white',mew=1.4,color=c)
-            label(ax,x+393,y-10,f'{r.success_rate:.1%}',21,INK,True,'right')
-            label(ax,x+393,y+15,f'{r.steals} / {r.attempts}',16,MUTED,False,'right')
-    label(ax,50,711,'Dots show success rates. Horizontal lines show 95% Wilson intervals. Dashed lines mark MLB rates.',18,MUTED)
-    label(ax,50,746,'Counts show steals / attempts. Wider intervals indicate greater uncertainty.',18,MUTED)
+            y=314+j*45
+            ax.plot([scale(r.low95),scale(r.high95)],[y,y],lw=3,color=c,alpha=.6,solid_capstyle='round')
+            ax.plot(scale(r.success_rate),y,'o',ms=9,mec='white',mew=1.2,color=c)
+            label(ax,x+318,y,f'{r.success_rate:.1%}',17,INK,True,'right')
+            label(ax,x+403,y,f'{r.steals}/{r.attempts}',16,MUTED,False,'right')
+    label(ax,50,1673,'Dots show success rates. Horizontal lines show 95% Wilson intervals. Dashed lines mark MLB rates.',18,MUTED)
+    label(ax,50,1707,'Counts show steals / attempts. Wider intervals indicate greater uncertainty.',18,MUTED)
     export(fig,'base_comparison')
 
 
